@@ -62,6 +62,10 @@
   --color-workspace-editor: var(--workspace-editor);
   --color-workspace-selection: var(--workspace-selection);
   --color-workspace-hover: var(--workspace-hover);
+  --color-workspace-accent: var(--workspace-accent);
+  --color-workspace-action: var(--workspace-action);
+  --color-workspace-action-hover: var(--workspace-action-hover);
+  --color-workspace-on-accent: var(--workspace-on-accent);
   --color-emerald-50: rgb(var(--brand-green-50-rgb) / 1);
   --color-emerald-100: rgb(var(--brand-green-100-rgb) / 1);
   --color-emerald-200: rgb(var(--brand-green-200-rgb) / 1);
@@ -319,14 +323,20 @@
     --brand-green-800-rgb: 17 83 60;
     --brand-green-900-rgb: 15 68 50;
     --brand-green-950-rgb: 7 37 28;
-    --workspace-canvas: #eef1f4;
-    --workspace-sidebar: #e7ebef;
-    --workspace-memo-list: #f4f6f8;
-    --workspace-editor: #f8fafb;
-    --workspace-divider: #e1e5ea;
-    --workspace-memo-divider: #e6eaee;
-    --workspace-selection: #dde3e9;
-    --workspace-hover: color-mix(in srgb, var(--workspace-sidebar) 40%, white);
+    --workspace-canvas: #f7f7f7;
+    --workspace-sidebar: #f7f7f7;
+    --workspace-memo-list: #fafafa;
+    --workspace-editor: #ffffff;
+    --workspace-divider: #e7e7e7;
+    --workspace-memo-divider: #ededed;
+    --workspace-selection: #e6f3e9;
+    --workspace-hover: #eeeeee;
+    --workspace-accent: #33774a;
+    --workspace-action: #67cc81;
+    --workspace-action-hover: #57b970;
+    --workspace-on-accent: #163820;
+    --workspace-activity-empty: #e6e6e6;
+    --workspace-activity-filled: var(--workspace-action);
     --tooltip-bg: #ffffff;
     --tooltip-fg: #6b726e;
     --tooltip-border: #e1e5ea;
@@ -414,6 +424,7 @@
 :root {
   color-scheme: light;
   font-synthesis: none;
+  --workspace-window-height: 100dvh;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -440,14 +451,20 @@
   --border: 0 0% 23%;
   --input: 0 0% 23%;
   --ring: 0 0% 75%;
-  --workspace-canvas: #121315;
-  --workspace-sidebar: #17181a;
-  --workspace-memo-list: #1d1e20;
-  --workspace-editor: #222325;
-  --workspace-divider: #323437;
-  --workspace-memo-divider: #383a3d;
-  --workspace-selection: #333638;
-  --workspace-hover: color-mix(in srgb, var(--workspace-sidebar) 90%, white);
+  --workspace-canvas: #161a17;
+  --workspace-sidebar: #1b221d;
+  --workspace-memo-list: #1e2420;
+  --workspace-editor: #242a25;
+  --workspace-divider: #343e36;
+  --workspace-memo-divider: #374139;
+  --workspace-selection: #2a4632;
+  --workspace-hover: #26332a;
+  --workspace-accent: #8dd5a1;
+  --workspace-action: var(--workspace-accent);
+  --workspace-action-hover: #ade6ba;
+  --workspace-on-accent: #132719;
+  --workspace-activity-empty: #313b33;
+  --workspace-activity-filled: #78cf93;
   --memo-content-divider-color: #62666b;
   --tooltip-bg: #303234;
   --tooltip-fg: #dedede;
@@ -645,6 +662,34 @@ html[data-edgeever-extension-theme] body {
   grid-template-columns: minmax(0, 1fr);
 }
 
+:root[data-edgeever-custom-title-bar] {
+  --window-title-bar-height: 30px;
+  --workspace-window-height: calc(100dvh - var(--window-title-bar-height));
+}
+
+:root[data-edgeever-custom-title-bar] body::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: block;
+  height: var(--window-title-bar-height);
+  background: #ffffff;
+  -webkit-app-region: drag;
+}
+
+:root.dark[data-edgeever-custom-title-bar] body::before {
+  background: #292c2f;
+}
+
+:root[data-edgeever-custom-title-bar]:fullscreen body::before {
+  display: none;
+}
+
+:root[data-edgeever-custom-title-bar]:fullscreen {
+  --workspace-window-height: 100dvh;
+}
+
 .edgeever-workspace-grid {
   --notebook-sidebar-width: var(--notebook-sidebar-expanded-width, clamp(180px, 17vw, 260px));
 }
@@ -654,6 +699,11 @@ html[data-edgeever-extension-theme] body {
 }
 
 .edgeever-workspace-shell {
+  --accent: 131 35% 91%;
+  --accent-foreground: 140 40% 27%;
+  --border: 0 0% 90%;
+  --input: 0 0% 88%;
+  --ring: 140 40% 40%;
   background: var(--workspace-canvas);
 }
 
@@ -765,6 +815,16 @@ html[data-edgeever-extension-theme] body {
   background: var(--workspace-selection);
 }
 
+:root:not(.dark):not([data-edgeever-extension-theme]) .edgeever-workspace-sidebar .edgeever-workspace-selection:is(button[aria-current="page"], [data-notebook-id]) {
+  background: var(--workspace-action);
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.edgeever-quick-moments {
+  font-family: var(--ui-font-family, var(--edgeever-system-font-family));
+}
+
 .edgeever-memo-divider {
   border-bottom-color: var(--workspace-memo-divider) !important;
 }
@@ -796,7 +856,11 @@ html[data-edgeever-extension-theme] body {
 }
 
 :root.dark .edgeever-workspace-shell {
-  background: var(--workspace-canvas);
+  --accent: 137 25% 22%;
+  --accent-foreground: 135 40% 84%;
+  --border: 132 12% 23%;
+  --input: 132 12% 28%;
+  --ring: 139 38% 66%;
 }
 
 :root.dark .edgeever-workspace-sidebar {

@@ -36,7 +36,7 @@ const NoteWindowApp = lazy(() => import("@/components/NoteWindowApp").then((modu
 const NotebookSiteManagementPage = lazy(() => import("@/components/NotebookSiteManagementPage").then((module) => ({ default: module.NotebookSiteManagementPage })));
 
 const AuthLoadingScreen = ({ title = "EdgeEver", detail }: { title?: string; detail?: string }) => (
-  <div className="flex h-[100dvh] items-center justify-center bg-slate-50 px-6 text-center text-slate-700">
+  <div className="flex h-[var(--workspace-window-height)] items-center justify-center bg-slate-50 px-6 text-center text-slate-700">
     <div role="status" aria-live="polite">
       <div className="text-sm font-semibold">{title}</div>
       {detail && <div className="mt-2 text-xs text-slate-500">{detail}</div>}
@@ -249,7 +249,7 @@ const AuthenticatedWorkspace = ({ siteManagement = false }: { siteManagement?: b
   if (desktopBridge?.isAvailable && !desktopScopeReady) {
     if (desktopScopeError) {
       return (
-        <main className="flex h-[100dvh] items-center justify-center bg-slate-50 px-4 text-slate-900">
+        <main className="flex h-[var(--workspace-window-height)] items-center justify-center bg-slate-50 px-4 text-slate-900">
           <section className="w-full max-w-md rounded-xl border border-rose-200 bg-card p-6 shadow-sm">
             <p className="text-sm leading-6 text-rose-800">{t("login.desktopScopeUnavailable")}</p>
             <Button className="mt-4" variant="outline" onClick={() => setDesktopScopeAttempt((value) => value + 1)}>

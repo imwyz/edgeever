@@ -50,6 +50,8 @@ contextBridge.exposeInMainWorld("edgeeverDesktop", Object.freeze({
   setAccountScope: (accountId) => ipcRenderer.invoke("desktop:set-account-scope", accountId),
   apiBaseUrl: ipcRenderer.sendSync("desktop:api-base-url-sync"),
   setApiBaseUrl: (value) => ipcRenderer.invoke("desktop:set-api-base-url", value),
+  customTitleBar: process.argv.includes("--edgeever-custom-title-bar"),
+  setWindowTheme: (preference) => ipcRenderer.send("desktop:window-theme", preference),
   getSessionToken: () => ipcRenderer.sendSync("desktop:session-token-sync"),
   copyText: (value) => ipcRenderer.invoke("desktop:copy-text", value),
   copyHtml: (html, plainText) => ipcRenderer.invoke("desktop:copy-html", { html, plainText }),

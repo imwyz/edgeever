@@ -54,6 +54,8 @@ interface DesktopNoteWindowSyncUpdate {
 }
 
 interface EdgeEverDesktopBridge {
+  customTitleBar?: boolean;
+  setWindowTheme?(preference: "system" | "light" | "dark"): void;
   backup<A extends keyof import("@edgeever/shared").DesktopBackupActions>(action: A, input?: import("@edgeever/shared").DesktopBackupActions[A]["input"]): Promise<import("@edgeever/shared").DesktopBackupActions[A]["output"]>;
   onBackupStatus(callback: (status: import("@edgeever/shared").DesktopBackupStatus | null) => void): () => void;
   isAvailable: boolean;

@@ -1,4 +1,4 @@
-import { app, autoUpdater as nativeAutoUpdater, Notification, BrowserWindow, Menu, Tray, globalShortcut, nativeImage, ipcMain, session, net, protocol, shell, dialog, safeStorage, clipboard, ClipboardItem, powerMonitor, desktopCapturer, screen, utilityProcess } from "electron";
+import { app, autoUpdater as nativeAutoUpdater, Notification, BrowserWindow, Menu, Tray, globalShortcut, nativeImage, ipcMain, nativeTheme, session, net, protocol, shell, dialog, safeStorage, clipboard, ClipboardItem, powerMonitor, desktopCapturer, screen, utilityProcess } from "electron";
 import { existsSync } from "node:fs";
 import { appendFile, mkdir, open, readdir, readFile, rename, stat, unlink, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -1393,6 +1393,7 @@ const desktopRendererEntryUrl = () => app.isPackaged && !process.env.EDGE_EVER_D
 
 const createWindow = async ({ show = true } = {}) => {
   const state = await readWindowState();
+  const customTitleBar = process.platform === "darwin";
   mainWindow = new BrowserWindow({
     width: state.width,
     height: state.height,
@@ -1401,12 +1402,14 @@ const createWindow = async ({ show = true } = {}) => {
     minWidth: 960,
     minHeight: 640,
     show,
+    ...(customTitleBar ? { titleBarStyle: "hiddenInset", trafficLightPosition: { x: 14, y: 9 } } : {}),
     ...menuBarPreferences?.browserWindowOptions(),
     webPreferences: {
       preload: join(currentDirectory, "../preload/index.cjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
+      ...(customTitleBar ? { additionalArguments: ["--edgeever-custom-title-bar"] } : {}),
     },
   });
   menuBarPreferences?.attachWindow(mainWindow);
@@ -1854,6 +1857,11 @@ const startApplication = async () => {
     if (rendererStartupGuard?.complete()) void writeDiagnostic("renderer.bootstrap-ready");
   });
   ipcMain.on("desktop:api-base-url-sync", (event) => { event.returnValue = configuredApiBaseUrl; });
+  ipcMain.on("desktop:window-theme", (event, preference) => {
+    if (process.platform !== "darwin" || event.sender !== mainWindow?.webContents || !isAppRendererSender(event)) return;
+    if (preference !== "system" && preference !== "light" && preference !== "dark") return;
+    if (preference !== nativeTheme.themeSource) nativeTheme.themeSource = preference;
+  });
   ipcMain.on("desktop:session-token-sync", (event) => {
     event.returnValue = isAppRendererSender(event)
       ? credentialForUrl(desktopSessionToken, desktopSessionTokenOrigin, configuredApiBaseUrl) : "";

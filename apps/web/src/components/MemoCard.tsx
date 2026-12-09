@@ -405,13 +405,13 @@ export const MemoCard = ({
   ) : null;
   const compactBody = (
     <>
-      <div className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-semibold leading-5 tracking-[-0.012em] text-slate-950">
+      <div className="flex min-w-0 items-center gap-1.5 text-[13.5px] font-normal leading-5 tracking-[-0.012em] text-slate-950">
         {memo.isPinned && <Star className="h-3.5 w-3.5 shrink-0 fill-amber-400 text-amber-500" />}
         {CompactTypeIcon && <CompactTypeIcon className="h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />}
         <span className="min-w-0 flex-1 truncate">{memoTitle}</span>
         {connectorBadges}
         {sharedOwnerLabel ? (
-          <span className="max-w-[7rem] shrink-0 truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600">
+          <span className="max-w-[7rem] shrink-0 truncate rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-normal text-slate-600">
             {sharedOwnerLabel}
           </span>
         ) : null}
@@ -497,7 +497,7 @@ export const MemoCard = ({
           onKeyDown={handleKeyDown}
         >
           {compact ? compactBody : <>
-          <div className="mb-1.5 flex min-w-0 items-center gap-1.5 text-[14px] font-semibold tracking-[-0.012em] leading-snug text-slate-950">
+          <div className="mb-1.5 flex min-w-0 items-center gap-1.5 text-[14px] font-normal tracking-[-0.012em] leading-snug text-slate-950">
             {memo.isPinned && <Star className="h-4 w-4 shrink-0 fill-amber-400 text-amber-500" />}
             <span className="min-w-0 truncate">{memoTitle}</span>
           </div>
@@ -561,7 +561,7 @@ export const MemoCard = ({
             {listTime}
             {connectorBadges}
             {sharedOwnerLabel ? (
-              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-600">
+              <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-normal text-slate-600">
                 {t("sharing.sharedWithMeOwner", { owner: sharedOwnerLabel })}
               </span>
             ) : null}

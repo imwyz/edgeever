@@ -11,6 +11,7 @@ import {
   LayoutGrid,
   LayoutList,
   LayoutTemplate,
+  NotebookPen,
   GitFork,
   Component,
   PieChart,
@@ -99,7 +100,7 @@ const SidebarNavButton = ({
       tone === "warning"
         ? "text-amber-700 hover:bg-amber-50/70 hover:text-amber-800"
         : active
-          ? "edgeever-workspace-selection text-slate-950 font-medium"
+          ? "edgeever-workspace-selection text-workspace-accent font-medium"
           : "text-slate-700 hover:bg-slate-50 hover:text-slate-950"
     )}
     type="button"
@@ -128,7 +129,7 @@ const SidebarShortcutButton = ({
     <button
       className={cn(
         "flex h-8 min-w-0 w-full items-center justify-center rounded-md px-0 text-xs font-medium transition-colors duration-200",
-        active ? "edgeever-workspace-selection text-slate-950" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+        active ? "edgeever-workspace-selection text-workspace-accent" : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
       )}
       type="button"
       aria-current={active ? "page" : undefined}
@@ -306,7 +307,7 @@ const SidebarRailButton = ({
         onClick={onClick}
         className={cn(
           "relative flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/20 disabled:cursor-not-allowed disabled:opacity-50",
-          active && "edgeever-workspace-selection text-slate-950"
+          active && "edgeever-workspace-selection text-workspace-accent"
         )}
       >
         {icon}
@@ -573,6 +574,8 @@ export const NotebookPane = ({
   onOpenSharedWithMe,
   showSharedWithMe = false,
   onOpenTags,
+  onOpenQuickMoments,
+  quickMomentsActive,
   onOpenAssets,
   onOpenTemplates,
   onOpenImport,
@@ -612,6 +615,8 @@ export const NotebookPane = ({
   onOpenSharedWithMe?: () => void;
   showSharedWithMe?: boolean;
   onOpenTags: () => void;
+  onOpenQuickMoments: () => void;
+  quickMomentsActive: boolean;
   onOpenAssets: () => void;
   onOpenTemplates: () => void;
   onOpenImport?: () => void;
@@ -893,11 +898,12 @@ export const NotebookPane = ({
       >
         <nav className="mb-1 space-y-1" aria-label={t("notebookPane.entries")}>
           <SidebarNavButton
-            active={view === "notebook" && selectedNotebookId === null}
+            active={!quickMomentsActive && view === "notebook" && selectedNotebookId === null}
             icon={<LayoutList className="h-4 w-4" />}
             label={t("notebookPane.allMemos")}
             onClick={onBackToList}
           />
+          <SidebarNavButton active={quickMomentsActive} icon={<NotebookPen className="h-4 w-4" />} label={t("quickMoments.title")} onClick={onOpenQuickMoments} />
           {showSharedWithMe && onOpenSharedWithMe ? (
             <SidebarNavButton
               active={view === "shared"}
@@ -1049,11 +1055,12 @@ export const NotebookPane = ({
 
             <nav className="mt-3 flex min-h-0 flex-1 flex-col items-center gap-1" aria-label={t("notebookPane.entries")}>
               <SidebarRailButton
-                active={view === "notebook" && selectedNotebookId === null}
+                active={!quickMomentsActive && view === "notebook" && selectedNotebookId === null}
                 icon={<LayoutList className="h-4 w-4" />}
                 label={t("notebookPane.allMemos")}
                 onClick={onBackToList}
               />
+              <SidebarRailButton active={quickMomentsActive} icon={<NotebookPen className="h-4 w-4" />} label={t("quickMoments.title")} onClick={onOpenQuickMoments} />
               {showSharedWithMe && onOpenSharedWithMe ? (
                 <SidebarRailButton
                   active={view === "shared"}
@@ -1063,7 +1070,7 @@ export const NotebookPane = ({
                 />
               ) : null}
               <SidebarRailButton
-                active={view === "notebook" && selectedNotebookId !== null}
+                active={!quickMomentsActive && view === "notebook" && selectedNotebookId !== null}
                 icon={<NotebookIcon className="h-4 w-4" />}
                 label={t("notebookPane.notebooks")}
                 onClick={onToggleCollapsed}

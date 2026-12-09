@@ -86,6 +86,7 @@ import {
   readMemoSortPreference,
   writeMemoSortPreference,
 } from "@/lib/app-helpers";
+import { QUICK_MOMENT_TAG } from "@/lib/quick-moments";
 import { useBrowserBackLayer } from "@/lib/app-hooks";
 import { createFocusFullscreen } from "@/lib/focus-fullscreen";
 import { sortTitleMemoSummaries, updateMemoSummaryInLists } from "@/lib/memo-list-cache";
@@ -159,6 +160,7 @@ const findInboxNotebookId = (notebooks: Notebook[]) =>
 
 const NotebookAppearanceDialog = lazy(() => import("./dialogs/NotebookAppearanceDialog").then((module) => ({ default: module.NotebookAppearanceDialog })));
 const ShareMemoDialog = lazy(() => import("./dialogs/ShareMemoDialog").then((module) => ({ default: module.ShareMemoDialog })));
+const QuickMomentsPane = lazy(() => import("./QuickMomentsPane").then((module) => ({ default: module.QuickMomentsPane })));
 const QuickMemoSwitcher = lazy(() => import("./QuickMemoSwitcher").then((module) => ({ default: module.QuickMemoSwitcher })));
 const PluginPanelDialog = lazy(() => import("./plugins/PluginPanelDialog").then((module) => ({ default: module.PluginPanelDialog })));
 const EditorPane = lazy(() => import("./EditorPane").then((module) => ({ default: module.EditorPane })));
@@ -255,6 +257,7 @@ export const WorkspaceApp = ({
     setSelectionMoveTargetNotebookId,
   } = useWorkspaceSelection(desktopWorkspaceRestore);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
+  const [quickMomentDraft, setQuickMomentDraft] = useState<{ scope: string; text: string } | null>(null);
   const demoNotebookAutoSelectionHandledRef = useRef(false);
   const [createdMemoEditId, setCreatedMemoEditId] = useState<string | null>(null);
   const pendingCreatedMemoIdRef = useRef<string | null>(null);
@@ -564,7 +567,7 @@ export const WorkspaceApp = ({
     shortcutSettings,
   } = useWorkspacePreferences();
   const { noteProse, updateNoteProse } = useNoteProse({ demoMode });
-  const [rightView, setRightView] = useState<"editor" | "settings" | "plugins" | "assets" | "tags" | "templates" | "ai-prompts" | "execution-center" | "evernote-migration">(() =>
+  const [rightView, setRightView] = useState<"editor" | "settings" | "plugins" | "assets" | "tags" | "templates" | "ai-prompts" | "execution-center" | "evernote-migration" | "quick-moments">(() =>
     isInitialSettingsRoute
       ? "settings"
       : isInitialPluginsRoute
@@ -2457,6 +2460,7 @@ export const WorkspaceApp = ({
   };
 
   const handleMobileHome = () => {
+    if (rightView === "quick-moments") setRightView("editor");
     clearPendingMemoSelection();
     navigateWorkspaceHome();
     if (memoView === "trash") {
@@ -2601,6 +2605,17 @@ export const WorkspaceApp = ({
     if (!isDesktopViewport()) {
       setSearch("");
     }
+  };
+
+  const openQuickMoments = () => {
+    clearHiddenMobileSearch();
+    skipNextHomeRouteSyncRef.current = route.pathname !== "/";
+    navigateWorkspaceHome();
+    clearPendingMemoSelection();
+    clearMemoSelection();
+    setMemoView("notebook");
+    setRightView("quick-moments");
+    setActivePane("editor");
   };
 
   const handleOpenAssets = () => {
@@ -2864,6 +2879,11 @@ export const WorkspaceApp = ({
 
     if (rightView === "execution-center") {
       handleCloseExecutionCenter();
+      return true;
+    }
+
+    if (rightView === "quick-moments") {
+      handleSelectAllMemos();
       return true;
     }
 
@@ -3298,11 +3318,11 @@ export const WorkspaceApp = ({
       : isStandaloneRuntime
         ? t("workspace.pullToRefresh.pullNotes")
         : t("workspace.pullToRefresh.pullPage");
-  const showMobileSettingsNav = visibleActivePane === "editor" && rightView === "settings";
+  const showMobileWorkspaceNav = visibleActivePane === "editor" && (rightView === "settings" || rightView === "quick-moments");
 
   return (
     <WorkspaceMotionProvider>
-      <div className="edgeever-workspace-shell flex h-[100dvh] overflow-hidden text-slate-950">
+      <div className="edgeever-workspace-shell flex h-[var(--workspace-window-height)] overflow-hidden text-slate-950">
       <DesktopAttachmentWritebacks scope={localDataScope} />
       {(wechatImportsInProgress > 0 || sharedFileImportsInProgress > 0) && (
         <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center" role="status" aria-live="polite">
@@ -3361,7 +3381,7 @@ export const WorkspaceApp = ({
                   repository={repository}
                   authRequired={authRequired}
                   user={user}
-                  selectedNotebookId={selectedNotebookId}
+                  selectedNotebookId={rightView === "quick-moments" ? null : selectedNotebookId}
                   view={memoView}
                   canCreateMemo={canCreateMemo}
                   isCreatingMemo={createMemoMutation.isPending}
@@ -3375,6 +3395,8 @@ export const WorkspaceApp = ({
                   onMoveNotebook={handleMoveNotebook}
                   onMoveMemos={handleMoveDraggedMemos}
                   onBackToList={handleSelectAllMemos}
+                  onOpenQuickMoments={openQuickMoments}
+                  quickMomentsActive={rightView === "quick-moments"}
                   showSharedWithMe={sharedWithMeAvailable}
                   onOpenSharedWithMe={handleOpenSharedWithMe}
                   onLogout={onLogout}
@@ -3403,6 +3425,7 @@ export const WorkspaceApp = ({
                   onOpenTrash={() => {
                     clearPendingMemoSelection();
                     navigateWorkspaceTrash();
+                    if (rightView === "quick-moments") setRightView("editor");
                     setMemoView("trash");
                     setSelectedTag(null);
                     setSelectedNotebookId(null);
@@ -3624,11 +3647,30 @@ export const WorkspaceApp = ({
             />
           </section>
 
-          <section className={cn("edgeever-workspace-editor min-h-0 min-w-0 lg:block", visibleActivePane === "editor" ? "block" : "hidden", showMobileSettingsNav && "pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0")}>
+          <section className={cn("edgeever-workspace-editor min-h-0 min-w-0 lg:block", visibleActivePane === "editor" ? "block" : "hidden", showMobileWorkspaceNav && "pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0")}>
             {shouldRenderRightPane && (
               <Suspense fallback={<PaneLoadingFallback label={rightPaneLoadingLabel} />}>
                 <m.div key={rightView} className="h-full min-h-0 min-w-0" {...paneEnterMotion}>
-                  {rightView === "settings" ? (
+                  {rightView === "quick-moments" ? (
+                    <QuickMomentsPane
+                      key={localDataScope}
+                      repository={repository}
+                      scope={localDataScope}
+                      notebooks={notebooks}
+                      defaultNotebookId={createMemoNotebookId ?? defaultMemoNotebookId}
+                      draft={quickMomentDraft?.scope === localDataScope ? quickMomentDraft.text : ""}
+                      onDraftChange={(text) => setQuickMomentDraft({ scope: localDataScope, text })}
+                      onDraftSaved={(text) => setQuickMomentDraft((draft) =>
+                        draft?.scope === localDataScope && draft.text === text ? null : draft)}
+                      onBack={handleSelectAllMemos}
+                      onOpenAll={() => {
+                        setSearch("");
+                        setMemoFilterMode("all");
+                        handleSelectTag(QUICK_MOMENT_TAG);
+                      }}
+                      onOpenMemo={handleOpenPluginNote}
+                    />
+                  ) : rightView === "settings" ? (
                     <SettingsPane
                     onOpenExecutionCenter={handleOpenExecutionCenter}
                     onClose={handleCloseSettings}
@@ -4161,13 +4203,15 @@ export const WorkspaceApp = ({
           />
         </Suspense>
       )}
-      {(visibleActivePane !== "editor" || showMobileSettingsNav) && !memoSelectionModeActive && (
+      {(visibleActivePane !== "editor" || showMobileWorkspaceNav) && !memoSelectionModeActive && (
         <MobileBottomNav
           activeItem={mobileBottomNavActive}
           canCreateMemo={canCreateMemo && memoView === "notebook"}
           isCreating={createMemoMutation.isPending}
           onCreateMemo={handleCreateMemo}
           onHome={handleMobileHome}
+          onOpenQuickMoments={openQuickMoments}
+          quickMomentsActive={rightView === "quick-moments"}
           onOpenSettings={handleOpenSettings}
         />
       )}

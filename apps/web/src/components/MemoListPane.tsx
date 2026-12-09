@@ -1202,7 +1202,7 @@ export const MemoListPane = ({
                 aria-label={t("memoList.switchNotebook")}
                 onClick={onOpenNotebookPicker}
               >
-                <span className={`max-w-[190px] truncate ${WORKSPACE_PAGE_TITLE_CLASSNAME}`}>{listTitle}</span>
+                <span className={cn("max-w-[190px] truncate", WORKSPACE_PAGE_TITLE_CLASSNAME, "font-normal")}>{listTitle}</span>
                 <ChevronDown className="h-4 w-4 shrink-0 text-slate-500" />
               </button>
             </div>
@@ -1239,7 +1239,7 @@ export const MemoListPane = ({
             </Button>
           )}
           <div className="min-w-0">
-            <div className={`truncate ${WORKSPACE_PAGE_TITLE_CLASSNAME}`}>{listTitle}</div>
+            <div className={cn("truncate", WORKSPACE_PAGE_TITLE_CLASSNAME, "font-normal")}>{listTitle}</div>
             <div className="mt-0.5 truncate text-xs text-slate-500">
               {listContextLabel} · {listCountLabel}
             </div>

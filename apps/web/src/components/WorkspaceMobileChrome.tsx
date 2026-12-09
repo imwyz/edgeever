@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ChevronDown, ChevronRight, Component, FileText, GitFork, Home, PenTool, PieChart, Plus, Search, Table2, UserRound, Workflow, X } from "lucide-react";
+import { ChevronDown, ChevronRight, Component, FileText, GitFork, Home, NotebookPen, PenTool, PieChart, Plus, Search, Table2, UserRound, Workflow, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -36,9 +36,9 @@ const MobileBottomNavButton = ({
 }) => (
   <button
     className={cn(
-      "relative mx-auto flex h-12 w-20 flex-col items-center justify-center gap-0.5 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25",
+      "relative mx-auto flex h-12 w-full max-w-20 flex-col items-center justify-center gap-0.5 rounded-md text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900/25",
       active
-        ? "font-bold text-slate-950 [&_svg]:text-slate-950"
+        ? "font-bold text-workspace-accent [&_svg]:text-workspace-accent"
         : "text-slate-500 hover:bg-slate-100 hover:text-slate-950"
     )}
     type="button"
@@ -46,7 +46,7 @@ const MobileBottomNavButton = ({
     aria-label={label}
     onClick={onClick}
   >
-    {active ? <span aria-hidden="true" className="absolute top-0 h-0.5 w-5 rounded-full bg-slate-950" /> : null}
+    {active ? <span aria-hidden="true" className="absolute top-0 h-0.5 w-5 rounded-full bg-workspace-accent" /> : null}
     <span className="relative">
       {icon}
       {notice ? <span className="absolute -right-1 -top-1 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-2 ring-card" /> : null}
@@ -61,6 +61,8 @@ export const MobileBottomNav = ({
   isCreating,
   onCreateMemo,
   onHome,
+  onOpenQuickMoments,
+  quickMomentsActive,
   onOpenSettings,
 }: {
   activeItem: MobileBottomNavItem;
@@ -68,6 +70,8 @@ export const MobileBottomNav = ({
   isCreating: boolean;
   onCreateMemo: (kind?: NoteCreateKind) => void;
   onHome: () => void;
+  onOpenQuickMoments: () => void;
+  quickMomentsActive: boolean;
   onOpenSettings: () => void;
 }) => {
   const { t } = useTranslation();
@@ -79,8 +83,9 @@ export const MobileBottomNav = ({
       className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-card/95 px-5 pb-[max(0.125rem,env(safe-area-inset-bottom))] pt-0 shadow-[0_-10px_30px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden"
       aria-label={t("nav.mobileMain")}
     >
-      <div className="relative grid h-mobile-bottom-nav grid-cols-3 items-center">
-        <MobileBottomNavButton active={activeItem === "home"} icon={<Home className="h-5 w-5" />} label={t("nav.home")} onClick={onHome} />
+      <div className="relative grid h-mobile-bottom-nav grid-cols-4 items-center">
+        <MobileBottomNavButton active={!quickMomentsActive && activeItem === "home"} icon={<Home className="h-5 w-5" />} label={t("nav.home")} onClick={onHome} />
+        <MobileBottomNavButton active={quickMomentsActive} icon={<NotebookPen className="h-5 w-5" />} label={t("quickMoments.title")} onClick={onOpenQuickMoments} />
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <button
@@ -128,7 +133,7 @@ export const MobileBottomNav = ({
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-        <MobileBottomNavButton active={activeItem === "settings"} icon={<UserRound className="h-5 w-5" />} label={t("nav.mine")} notice={deployedUpdateUnseen} onClick={onOpenSettings} />
+        <MobileBottomNavButton active={!quickMomentsActive && activeItem === "settings"} icon={<UserRound className="h-5 w-5" />} label={t("nav.mine")} notice={deployedUpdateUnseen} onClick={onOpenSettings} />
       </div>
     </nav>
   );

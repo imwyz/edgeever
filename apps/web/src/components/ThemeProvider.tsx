@@ -293,6 +293,8 @@ const applyThemeToDocument = (preference: ThemePreference) => {
   const root = document.documentElement;
   root.classList.toggle("dark", resolvedTheme === "dark");
   root.style.colorScheme = resolvedTheme;
+  root.toggleAttribute("data-edgeever-custom-title-bar", window.edgeeverDesktop?.customTitleBar === true);
+  window.edgeeverDesktop?.setWindowTheme?.(preference);
 
   const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
   themeColor?.setAttribute("content", resolvedTheme === "dark" ? DARK_THEME_COLOR : LIGHT_THEME_COLOR);
